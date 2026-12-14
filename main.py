@@ -5,6 +5,8 @@ import sys
 def mis_branch(adj, mask):
     """Exact maximum independent set size: branch on a max-degree vertex,
     with leaf reduction (a leaf is in some maximum independent set)."""
+    bc = int.bit_count
+
     def f(mask):
         bv = -1
         bd = -1
@@ -15,7 +17,7 @@ def mis_branch(adj, mask):
             l = m & -m
             v = l.bit_length() - 1
             m ^= l
-            d = (adj[v] & mask).bit_count()
+            d = bc(adj[v] & mask)
             s += d
             if d > bd:
                 bd = d
@@ -23,7 +25,7 @@ def mis_branch(adj, mask):
             if d == 1:
                 leaf = v
         if bd <= 1:
-            return mask.bit_count() - (s >> 1)
+            return bc(mask) - (s >> 1)
         if leaf >= 0:
             return 1 + f(mask & ~((1 << leaf) | (adj[leaf] & mask)))
         a = 1 + f(mask & ~((1 << bv) | adj[bv]))
